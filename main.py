@@ -21,6 +21,124 @@ app.get("/status",tags=['heart'])
 def check_heart():
     return status.HTTP_200_OK
 
+@app.get("/organization/")
+def get_organization(id:int):
+    try:
+        cursor.execute(f'''BEGIN TRANSACTION;
+                       SELECT name from public."Suborg" WHERE "id" = {id};''')
+        name = cursor.fetchone()
+        cursor.execute(f'''BEGIN TRANSACTION;
+                       SELECT COUNT(*) from public."User" WHERE "id_suborg" = {id}''')
+        value = cursor.fetchone()
+        json_return = {
+            "name":str,
+            "value":int
+        }
+        json_return["name"] = name
+        json_return["value"] = value
+        return json_return
+    except Exception as Error:
+        cursor.execute("ROLLBACK;")
+        return{
+            'error': str(Error),
+            'status': status.HTTP_400_BAD_REQUEST
+        }
+
+@app.get("/organization/all")
+def get_all_organization():
+    try:
+        cursor.execute(f'''BEGIN TRANSACTION;
+                       SELECT * from public."Suborg";''')
+        result = cursor.fetchall()
+        json_suborg_list = []
+        for suborg in result:
+            suborg_json = {
+                "id":int,
+                "name":str,
+                "info":str
+            }
+            suborg_json["id"] = suborg[0]
+            suborg_json["name"] = suborg[1]
+            suborg_json["info"] = suborg[2]
+            json_suborg_list.append(suborg_json)
+        return json_suborg_list
+    except Exception as Error:
+        cursor.execute("ROLLBACK;")
+        return{
+            'error': str(Error),
+            'status': status.HTTP_400_BAD_REQUEST
+        }
+    
+@app.get("/service/all")
+def get_all_service():
+    try:
+        cursor.execute(f'''BEGIN TRANSACTION;
+                       SELECT "id","name","id_suborg" from public."Service";''')
+        result = cursor.fetchall()
+        json_service_list = []
+        for service in result:
+            service_json = {
+                "id":int,
+                "name":str,
+                "id_suborg":int
+            }
+            service_json["id"]=service[0]
+            service_json["name"] = service[1]
+            service_json["id_suborg"] = service[2]
+            json_service_list.append(service_json)
+        return json_service_list
+    except Exception as Error:
+        cursor.execute("ROLLBACK;")
+        return{
+            'error': str(Error),
+            'status': status.HTTP_400_BAD_REQUEST
+        }
+    
+@app.get("/status/all")
+def get_all_status():
+    try:
+        cursor.execute(f'''BEGIN TRANSACTION;
+                       SELECT "id","status" from public."Status";''')
+        result = cursor.fetchall()
+        json_status_list = []
+        for status_ in result:
+            status_json = {
+                "id":status_[0],
+                "status":status_[1],
+            }
+            json_status_list.append(status_json)
+        return json_status_list
+    except Exception as Error:
+        cursor.execute("ROLLBACK;")
+        return{
+            'error': str(Error),
+            'status': status.HTTP_400_BAD_REQUEST
+        }
+    
+    
+@app.get("/user/all")
+def get_all_status():
+    try:
+        cursor.execute(f'''BEGIN TRANSACTION;
+                       SELECT "id","fio" from public."User";''')
+        result = cursor.fetchall()
+        json_user_list = []
+        for user in result:
+            user_json = {
+                "id":user[0],
+                "fio":user[1]
+            }
+            json_user_list.append(user_json)
+        return json_user_list
+    except Exception as Error:
+        cursor.execute("ROLLBACK;")
+        return{
+            'error': str(Error),
+            'status': status.HTTP_400_BAD_REQUEST
+        }
+
+
+
 @app.post("/analitic/get/count")
 def get_analitics_from(analitic_config:analitic_config):
     field = analitic_config.field
